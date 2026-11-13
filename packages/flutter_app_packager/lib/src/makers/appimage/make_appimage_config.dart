@@ -114,7 +114,7 @@ class MakeAppImageConfig extends MakeConfig {
 #!/bin/bash
 
 cd "\$(dirname "\$0")"
-export LD_LIBRARY_PATH=usr/lib
+export LD_LIBRARY_PATH="\$PWD/usr/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
 exec ./$appName "\$@"
 ''';
   }

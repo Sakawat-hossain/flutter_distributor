@@ -6,6 +6,46 @@ import 'package:flutter_app_packager/src/makers/appimage/make_appimage_config.da
 import 'package:path/path.dart' as path;
 import 'package:shell_executor/shell_executor.dart';
 
+/// Libraries every target system provides and that must come from it, after
+/// the AppImage project's excludelist. A bundled libstdc++ older than the
+/// host's breaks the host's Mesa drivers, which load into the same process.
+const _systemLibraries = {
+  'ld-linux-x86-64.so.2',
+  'ld-linux-aarch64.so.1',
+  'libc.so.6',
+  'libdl.so.2',
+  'libm.so.6',
+  'libmvec.so.1',
+  'libpthread.so.0',
+  'libresolv.so.2',
+  'librt.so.1',
+  'libutil.so.1',
+  'libstdc++.so.6',
+  'libgcc_s.so.1',
+  'libGL.so.1',
+  'libEGL.so.1',
+  'libGLdispatch.so.0',
+  'libGLX.so.0',
+  'libOpenGL.so.0',
+  'libgbm.so.1',
+  'libdrm.so.2',
+  'libglapi.so.0',
+  'libxcb.so.1',
+  'libX11.so.6',
+  'libX11-xcb.so.1',
+  'libwayland-client.so.0',
+  'libwayland-egl.so.1',
+  'libasound.so.2',
+  'libfontconfig.so.1',
+  'libfreetype.so.6',
+  'libharfbuzz.so.0',
+  'libexpat.so.1',
+  'libz.so.1',
+};
+
+bool isBundledLibrary(String path) =>
+    !_systemLibraries.contains(path.split('/').last);
+
 class AppPackageMakerAppImage extends AppPackageMaker {
   @override
   String get name => 'appimage';
@@ -42,6 +82,7 @@ class AppPackageMakerAppImage extends AppPackageMaker {
             /// to this:
             ///  /lib64/libkeybinder-3.0.so.0
             .map((line) => line.split(' => ')[1].trim().split(' ').first.trim())
+            .where(isBundledLibrary)
             .toList()
           ..sort();
 
