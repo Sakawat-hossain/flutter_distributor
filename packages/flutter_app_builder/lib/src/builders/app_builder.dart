@@ -16,7 +16,10 @@ abstract class AppBuilder {
   String get appName => pubspec.name;
   Version get appVersion => pubspec.version!;
   String get appBuildName => appVersion.toString().split('+').first;
-  String get appBuildNumber => appVersion.toString().split('+').last;
+  String get appBuildNumber {
+    final parts = appVersion.toString().split('+');
+    return parts.length > 1 ? parts.last : '';
+  }
 
   Pubspec? _pubspec;
 
@@ -60,7 +63,8 @@ abstract class AppBuilder {
     if (!config.arguments.containsKey('build-name')) {
       buildArguments.addAll(['--build-name', appBuildName]);
     }
-    if (!config.arguments.containsKey('build-number')) {
+    if (!config.arguments.containsKey('build-number') &&
+        appBuildNumber.isNotEmpty) {
       buildArguments.addAll(['--build-number', appBuildNumber]);
     }
 

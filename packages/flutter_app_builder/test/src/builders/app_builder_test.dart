@@ -77,6 +77,23 @@ version: 1.2.3+4
       '9',
     ]);
   });
+
+  test('omits --build-number when pubspec version has no build metadata', () async {
+    File('${workingDirectory.path}/pubspec.yaml').writeAsStringSync('''
+name: example
+version: 1.5.5
+''');
+
+    await _TestAppBuilder().build(arguments: {});
+
+    expect(shellExecutor.arguments, [
+      'build',
+      'windows',
+      '--build-name',
+      '1.5.5',
+    ]);
+    expect(shellExecutor.arguments, isNot(contains('--build-number')));
+  });
 }
 
 class _TestAppBuilder extends AppBuilder {
